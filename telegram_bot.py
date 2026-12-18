@@ -458,7 +458,7 @@ def run_pipeline():
         a_player = match['away']
         best_pick = match['best_pick']
         conf = match['confidence']
-        k_utc = match['kickoff_utc']
+        k_utc = match['kickoff_utc'].astimezone(timezone.utc).replace(tzinfo=None)
         k_cat = match['kickoff_cat']
         
         # Anti-Spam: Skip ONLY if we already sent this exact signal for this EXACT kickoff time
@@ -492,6 +492,7 @@ def run_pipeline():
             VALUES (%s, %s, %s, %s, %s)
         """, (h_player, a_player, k_utc, best_pick, conf))
         conn.commit()
+        pending_setups.add((h_player, a_player, best_pick, k_utc))
         
     cursor.close()
     conn.close()
